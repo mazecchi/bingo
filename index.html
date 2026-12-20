@@ -180,6 +180,31 @@
       filter: grayscale(1);
     }
 
+    .btn-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--bg-card-inner);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 9px 14px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      text-decoration: none;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .btn-link:hover {
+      border-color: var(--primary);
+      color: #a5b4fc;
+    }
+
+    body.light .btn-link:hover {
+      color: var(--primary);
+    }
+
     .btn-install {
       display: none;
       align-items: center;
@@ -612,6 +637,7 @@
         <button id="btnSound" class="icon-btn" type="button" title="Ativar/Desativar Som">🔊</button>
         <button id="btnVoice" class="icon-btn" type="button" title="Ativar/Desativar Voz">🗣️</button>
         <button id="btnTheme" class="icon-btn" type="button" title="Alternar Tema">☀️</button>
+        <a href="gerador_cartelas_bingo.html" target="_blank" rel="noopener noreferrer" class="btn-link">🎟️ Gerar Cartelas</a>
         <button id="btnInstall" class="btn-install" type="button">⬇️ Instalar App</button>
       </div>
     </header>
