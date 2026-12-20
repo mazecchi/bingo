@@ -1,0 +1,646 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Gerador de Cartelas de Bingo — 75 e 90 Números</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    /* Configurações base e fonte Inter para a interface */
+    * { box-sizing: border-box; }
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #f1f5f9;
+      color: #0f172a;
+      margin: 0;
+      padding: 0;
+    }
+
+    /* Configuração da página A4 para pré-visualização e impressão */
+    @page {
+      size: A4 portrait;
+      margin: 0;
+    }
+
+    .print-sheet {
+      width: 210mm;
+      min-height: 297mm;
+      height: 297mm;
+      margin: 0 auto 24px auto;
+      padding: 10mm 10mm;
+      background-color: #ffffff;
+      box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.08);
+      border-radius: 6px;
+      display: grid;
+      gap: 6mm;
+      align-content: center;
+      justify-content: center;
+      page-break-after: always;
+      break-after: page;
+      overflow: hidden;
+    }
+
+    .print-sheet:last-child {
+      page-break-after: auto;
+      break-after: auto;
+    }
+
+    /* Layouts de grade por folha A4 */
+    .layout-2 {
+      grid-template-columns: 1fr;
+      grid-template-rows: repeat(2, 1fr);
+      padding: 12mm 24mm;
+      gap: 10mm;
+    }
+    .layout-4 {
+      grid-template-columns: repeat(2, 1fr);
+      grid-template-rows: repeat(2, 1fr);
+      padding: 10mm 10mm;
+      gap: 7mm;
+    }
+    .layout-6 {
+      grid-template-columns: repeat(2, 1fr);
+      grid-template-rows: repeat(3, 1fr);
+      padding: 8mm 10mm;
+      gap: 5mm;
+    }
+
+    /* Estilo clássico da Cartela de Bingo (fiel ao modelo fornecido) */
+    .bingo-card {
+      width: 100%;
+      height: 100%;
+      padding: 3.5mm;
+      border: 1px dashed #94a3b8;
+      border-radius: 3mm;
+      background-color: #ffffff;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+
+    .layout-2 .bingo-card { padding: 5mm; }
+    .layout-6 .bingo-card { padding: 2.5mm; }
+
+    .card-meta {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 1.8mm;
+      font-family: Arial, Helvetica, sans-serif;
+      font-weight: 700;
+      color: #111111;
+      gap: 4px;
+    }
+
+    .layout-2 .card-meta { font-size: 13pt; margin-bottom: 2.5mm; }
+    .layout-4 .card-meta { font-size: 9.5pt; margin-bottom: 1.8mm; }
+    .layout-6 .card-meta { font-size: 8pt; margin-bottom: 1.2mm; }
+
+    .card-meta-num {
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .card-meta-torneio {
+      display: flex;
+      align-items: baseline;
+      justify-content: flex-end;
+      white-space: nowrap;
+      overflow: hidden;
+      flex: 1;
+      min-width: 0;
+    }
+
+    .torneio-text {
+      font-weight: 600;
+      margin-left: 4px;
+      text-transform: uppercase;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 100%;
+    }
+
+    .torneio-line {
+      display: inline-block;
+      border-bottom: 1pt solid #111111;
+      margin-left: 4px;
+      flex: 1;
+      min-width: 20mm;
+      max-width: 45mm;
+      height: 1px;
+    }
+
+    /* Cabeçalho B I N G O arredondado */
+    .bingo-header-box {
+      width: 100%;
+      border: 1.5pt solid #111111;
+      border-radius: 3.5mm;
+      background: #ffffff;
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      overflow: hidden;
+    }
+
+    .bingo-header-box div {
+      font-family: Georgia, "Times New Roman", serif;
+      font-weight: 700;
+      text-align: center;
+      color: #111111;
+      line-height: 1.1;
+    }
+
+    .layout-2 .bingo-header-box div { font-size: 40pt; padding: 2mm 0 1.2mm 0; }
+    .layout-4 .bingo-header-box div { font-size: 27pt; padding: 1.2mm 0 0.8mm 0; }
+    .layout-6 .bingo-header-box div { font-size: 20pt; padding: 0.8mm 0 0.5mm 0; }
+
+    /* Grade 5x5 com cantos arredondados */
+    .bingo-grid {
+      width: 100%;
+      flex: 1;
+      border: 1.5pt solid #111111;
+      border-radius: 3.5mm;
+      margin-top: -0.8pt;
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      grid-template-rows: repeat(5, 1fr);
+      overflow: hidden;
+      background: #ffffff;
+    }
+
+    .bingo-cell {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      font-family: Arial, Helvetica, sans-serif;
+      font-weight: 500;
+      color: #111111;
+      border-right: 0.9pt solid #111111;
+      border-bottom: 0.9pt solid #111111;
+      line-height: 1;
+    }
+
+    /* Remove bordas externas duplicadas */
+    .bingo-cell:nth-child(5n) { border-right: none; }
+    .bingo-cell:nth-child(n+21) { border-bottom: none; }
+
+    .layout-2 .bingo-cell { font-size: 28pt; }
+    .layout-4 .bingo-cell { font-size: 19pt; }
+    .layout-6 .bingo-cell { font-size: 15pt; }
+
+    /* Estilização da casa central livre */
+    .free-cell {
+      font-weight: 700;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+    .layout-2 .free-text { font-size: 13pt; letter-spacing: 1px; }
+    .layout-4 .free-text { font-size: 9pt; letter-spacing: 0.6px; }
+    .layout-6 .free-text { font-size: 7.5pt; letter-spacing: 0.4px; }
+
+    .layout-2 .free-sub { font-size: 8.5pt; margin-top: 2px; letter-spacing: 0.8px; font-weight: 700; }
+    .layout-4 .free-sub { font-size: 6pt; margin-top: 1px; letter-spacing: 0.5px; font-weight: 700; }
+    .layout-6 .free-sub { font-size: 5pt; margin-top: 1px; letter-spacing: 0.4px; font-weight: 700; }
+
+    .layout-2 .free-svg { width: 38px; height: 38px; }
+    .layout-4 .free-svg { width: 26px; height: 26px; }
+    .layout-6 .free-svg { width: 20px; height: 20px; }
+
+    /* Ajuste responsivo para pré-visualização em telas menores */
+    @media screen and (max-width: 820px) {
+      .preview-wrapper {
+        overflow-x: auto;
+        padding: 12px;
+      }
+      .print-sheet {
+        margin: 0 auto 16px auto;
+        transform-origin: top center;
+      }
+    }
+
+    /* Regras de impressão otimizadas */
+    @media print {
+      body {
+        background: #ffffff !important;
+        padding: 0 !important;
+        margin: 0 !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+      .preview-wrapper {
+        padding: 0 !important;
+        margin: 0 !important;
+        overflow: visible !important;
+      }
+      .print-sheet {
+        margin: 0 !important;
+        box-shadow: none !important;
+        border-radius: 0 !important;
+        width: 210mm !important;
+        height: 297mm !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+      .bingo-card {
+        border-color: #cbd5e1 !important;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Barra de Controles (oculta na impressão) -->
+  <header class="no-print bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-4">
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3 mb-4">
+        <div>
+          <h1 class="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">
+            Gerador de Cartelas de Bingo
+          </h1>
+          <p class="text-xs sm:text-sm text-slate-500">
+            Layout clássico pronto para impressão e recorte • Modalidades de 75 e 90 números
+          </p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="btnGerar" type="button"
+            class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 active:bg-indigo-800 text-white text-sm font-semibold shadow-sm transition cursor-pointer">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+            </svg>
+            Gerar Cartelas
+          </button>
+          <button id="btnImprimir" type="button"
+            class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold shadow-sm transition cursor-pointer">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 9V2h12v7M6 18H4a2 2 0 01-2-2v-5a2 2 0 012-2h16a2 2 0 012 2v5a2 2 0 01-2 2h-2M6 14h12v8H6v-8z" />
+            </svg>
+            Imprimir / Salvar em PDF
+          </button>
+        </div>
+      </div>
+
+      <!-- Grade de Configurações -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 bg-slate-50 p-3.5 rounded-xl border border-slate-200">
+        <!-- Modalidade -->
+        <div>
+          <label for="modalidade" class="block text-xs font-semibold text-slate-700 mb-1">
+            Modalidade
+          </label>
+          <select id="modalidade"
+            class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+            <option value="75">75 números (B:1–15, I:16–30, N:31–45, G:46–60, O:61–75)</option>
+            <option value="90">90 números (B:1–18, I:19–36, N:37–54, G:55–72, O:73–90)</option>
+          </select>
+        </div>
+
+        <!-- Número Inicial -->
+        <div>
+          <label for="numInicial" class="block text-xs font-semibold text-slate-700 mb-1">
+            Número inicial da cartela
+          </label>
+          <input id="numInicial" type="number" min="1" value="51"
+            class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        </div>
+
+        <!-- Quantidade -->
+        <div>
+          <label for="quantidade" class="block text-xs font-semibold text-slate-700 mb-1">
+            Quantidade de cartelas
+          </label>
+          <input id="quantidade" type="number" min="1" max="500" value="50"
+            class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        </div>
+
+        <!-- Cartelas por folha A4 -->
+        <div>
+          <label for="porFolha" class="block text-xs font-semibold text-slate-700 mb-1">
+            Cartelas por folha A4
+          </label>
+          <select id="porFolha"
+            class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+            <option value="2">2 cartelas por folha (Grande)</option>
+            <option value="4" selected>4 cartelas por folha (Padrão)</option>
+            <option value="6">6 cartelas por folha (Compacto)</option>
+          </select>
+        </div>
+
+        <!-- Nome do Torneio -->
+        <div>
+          <label for="torneioNome" class="block text-xs font-semibold text-slate-700 mb-1">
+            Texto do "TORNEIO" (opcional)
+          </label>
+          <input id="torneioNome" type="text" placeholder="Deixe vazio p/ linha manual"
+            class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        </div>
+
+        <!-- Centro Livre -->
+        <div>
+          <label for="centroLivre" class="block text-xs font-semibold text-slate-700 mb-1">
+            Casa central (Livre)
+          </label>
+          <select id="centroLivre"
+            class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+            <option value="estrela" selected>Estrela + LIVRE</option>
+            <option value="classico">Ícone clássico (Trevo/Bingo)</option>
+            <option value="texto">Apenas texto "LIVRE"</option>
+            <option value="vazio">Em branco</option>
+          </select>
+        </div>
+
+        <!-- Opções extras (Checkboxes) -->
+        <div class="sm:col-span-2 flex flex-wrap items-center gap-x-5 gap-y-2 pt-1 sm:pt-5">
+          <label class="inline-flex items-center gap-2 text-xs sm:text-sm text-slate-700 cursor-pointer select-none">
+            <input id="zerosEsquerda" type="checkbox" checked class="w-4 h-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" />
+            Zeros à esquerda (ex: 051)
+          </label>
+          <label class="inline-flex items-center gap-2 text-xs sm:text-sm text-slate-700 cursor-pointer select-none">
+            <input id="ordenarColunas" type="checkbox" class="w-4 h-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" />
+            Ordenar números nas colunas
+          </label>
+        </div>
+      </div>
+
+      <!-- Barra de status e feedback (sem usar alert) -->
+      <div id="statusBar" class="mt-2.5 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600">
+        <span id="statusTexto">Pronto para gerar suas cartelas.</span>
+        <span id="statusResumo" class="font-medium text-indigo-700"></span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Área de Pré-visualização das Folhas A4 -->
+  <main class="preview-wrapper flex-1 py-6 px-4">
+    <div id="pagesContainer"></div>
+  </main>
+
+  <script>
+    /**
+     * Definição oficial dos intervalos das colunas conforme solicitado:
+     * - 75 números: B (1-15), I (16-30), N (31-45), G (46-60), O (61-75)
+     * - 90 números: B (1-18), I (19-36), N (37-54), G (55-72), O (73-90)
+     */
+    const RANGES = {
+      75: [
+        [1, 15],
+        [16, 30],
+        [31, 45],
+        [46, 60],
+        [61, 75]
+      ],
+      90: [
+        [1, 18],
+        [19, 36],
+        [37, 54],
+        [55, 72],
+        [73, 90]
+      ]
+    };
+
+    const LETTERS = ['B', 'I', 'N', 'G', 'O'];
+
+    /**
+     * Embaralha um array usando o algoritmo Fisher-Yates.
+     */
+    function shuffle(array) {
+      const arr = array.slice();
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+      return arr;
+    }
+
+    /**
+     * Gera os números de uma única cartela 5x5 para a modalidade escolhida.
+     */
+    function generateCardMatrix(mode, sortColumns) {
+      const colRanges = RANGES[mode];
+      const columns = [];
+
+      for (let c = 0; c < 5; c++) {
+        const [min, max] = colRanges[c];
+        const pool = [];
+        for (let n = min; n <= max; n++) {
+          pool.push(n);
+        }
+        const selected = shuffle(pool).slice(0, 5);
+        if (sortColumns) {
+          selected.sort((a, b) => a - b);
+        }
+        columns.push(selected);
+      }
+
+      // Converte de colunas para linhas (5x5), marcando o centro [2][2] como null (livre)
+      const rows = [];
+      for (let r = 0; r < 5; r++) {
+        const row = [];
+        for (let c = 0; c < 5; c++) {
+          row.push(r === 2 && c === 2 ? null : columns[c][r]);
+        }
+        rows.push(row);
+      }
+      return rows;
+    }
+
+    /**
+     * Retorna uma assinatura única da cartela para evitar duplicatas no mesmo lote.
+     */
+    function cardSignature(rows) {
+      return rows.map(r => r.map(v => (v === null ? 'X' : v)).join(',')).join('|');
+    }
+
+    /**
+     * Formata o número da cartela com ou sem zeros à esquerda.
+     */
+    function formatCardNumber(num, useLeadingZeros, padLength) {
+      return useLeadingZeros ? String(num).padStart(padLength, '0') : String(num);
+    }
+
+    /**
+     * Gera o HTML da casa central de acordo com a escolha do usuário.
+     */
+    function getFreeCellHTML(style) {
+      if (style === 'estrela') {
+        return `
+          <svg class="free-svg" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
+          </svg>
+          <span class="free-sub">LIVRE</span>
+        `;
+      }
+      if (style === 'classico') {
+        // Ícone vetorial clássico estilo trevo/emblema de sorte
+        return `
+          <svg class="free-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="7.5" r="3.5" fill="currentColor" fill-opacity="0.12"/>
+            <circle cx="7.5" cy="12" r="3.5" fill="currentColor" fill-opacity="0.12"/>
+            <circle cx="16.5" cy="12" r="3.5" fill="currentColor" fill-opacity="0.12"/>
+            <circle cx="12" cy="14" r="3.2" fill="#fff"/>
+            <path d="M12 17v4.5M10 21.5h4"/>
+          </svg>
+          <span class="free-sub">LIVRE</span>
+        `;
+      }
+      if (style === 'texto') {
+        return `<span class="free-text">LIVRE</span>`;
+      }
+      return '';
+    }
+
+    /**
+     * Renderiza o HTML de uma cartela individual.
+     */
+    function buildCardHTML(cardNumberStr, rows, torneioNome, freeStyle) {
+      const torneioHTML = torneioNome.trim()
+        ? `<span class="torneio-text">${escapeHTML(torneioNome.trim())}</span>`
+        : `<span class="torneio-line"></span>`;
+
+      const headerHTML = LETTERS.map(letter => `<div>${letter}</div>`).join('');
+
+      const freeContent = getFreeCellHTML(freeStyle);
+      const cellsHTML = rows.flat().map((value, idx) => {
+        if (idx === 12) {
+          return `<div class="bingo-cell free-cell">${freeContent}</div>`;
+        }
+        return `<div class="bingo-cell">${value}</div>`;
+      }).join('');
+
+      return `
+        <article class="bingo-card">
+          <div class="card-meta">
+            <div class="card-meta-num">Nº ${cardNumberStr}</div>
+            <div class="card-meta-torneio">
+              <span>TORNEIO</span>${torneioHTML}
+            </div>
+          </div>
+          <div class="bingo-header-box">${headerHTML}</div>
+          <div class="bingo-grid">${cellsHTML}</div>
+        </article>
+      `;
+    }
+
+    /**
+     * Escapa caracteres especiais para evitar problemas ao digitar texto no campo TORNEIO.
+     */
+    function escapeHTML(str) {
+      return str
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    /**
+     * Função principal que lê as configurações, gera cartelas únicas e monta as folhas A4.
+     */
+    function gerarCartelas() {
+      const statusTexto = document.getElementById('statusTexto');
+      const statusResumo = document.getElementById('statusResumo');
+      const container = document.getElementById('pagesContainer');
+
+      try {
+        const mode = parseInt(document.getElementById('modalidade').value, 10);
+        let startNum = parseInt(document.getElementById('numInicial').value, 10);
+        let qty = parseInt(document.getElementById('quantidade').value, 10);
+        const perSheet = parseInt(document.getElementById('porFolha').value, 10);
+        const torneioNome = document.getElementById('torneioNome').value || '';
+        const freeStyle = document.getElementById('centroLivre').value;
+        const useZeros = document.getElementById('zerosEsquerda').checked;
+        const sortColumns = document.getElementById('ordenarColunas').checked;
+
+        // Validações amigáveis sem uso de alert()
+        if (isNaN(startNum) || startNum < 1) {
+          startNum = 1;
+          document.getElementById('numInicial').value = 1;
+        }
+        if (isNaN(qty) || qty < 1) {
+          qty = 1;
+          document.getElementById('quantidade').value = 1;
+        }
+        if (qty > 500) {
+          qty = 500;
+          document.getElementById('quantidade').value = 500;
+          statusTexto.textContent = 'Quantidade ajustada para o máximo recomendado de 500 cartelas por vez.';
+        } else {
+          statusTexto.textContent = 'Cartelas únicas geradas com sucesso e organizadas para impressão A4.';
+        }
+
+        const endNum = startNum + qty - 1;
+        const padLength = Math.max(3, String(endNum).length);
+
+        const seenSignatures = new Set();
+        const cardsHTML = [];
+
+        for (let i = 0; i < qty; i++) {
+          let rows;
+          let sig;
+          let attempts = 0;
+
+          // Garante unicidade dentro do lote
+          do {
+            rows = generateCardMatrix(mode, sortColumns);
+            sig = cardSignature(rows);
+            attempts++;
+          } while (seenSignatures.has(sig) && attempts < 100);
+
+          seenSignatures.add(sig);
+          const numStr = formatCardNumber(startNum + i, useZeros, padLength);
+          cardsHTML.push(buildCardHTML(numStr, rows, torneioNome, freeStyle));
+        }
+
+        // Agrupa as cartelas em folhas A4 conforme o seletor (2, 4 ou 6 por folha)
+        const sheets = [];
+        for (let i = 0; i < cardsHTML.length; i += perSheet) {
+          const slice = cardsHTML.slice(i, i + perSheet);
+          sheets.push(`
+            <section class="print-sheet layout-${perSheet}">
+              ${slice.join('')}
+            </section>
+          `);
+        }
+
+        container.innerHTML = sheets.join('');
+
+        const totalPages = sheets.length;
+        const startStr = formatCardNumber(startNum, useZeros, padLength);
+        const endStr = formatCardNumber(endNum, useZeros, padLength);
+        statusResumo.textContent = `Bingo ${mode} bolas • Nº ${startStr} a ${endStr} (${qty} cartelas em ${totalPages} ${totalPages === 1 ? 'folha' : 'folhas'} A4)`;
+      } catch (err) {
+        console.error(err);
+        statusTexto.textContent = 'Ocorreu um erro ao gerar as cartelas. Verifique os parâmetros e tente novamente.';
+      }
+    }
+
+    // Eventos dos botões e atualizações reativas
+    document.getElementById('btnGerar').addEventListener('click', gerarCartelas);
+    document.getElementById('btnImprimir').addEventListener('click', () => window.print());
+
+    // Regenera automaticamente ao alterar configurações visuais
+    ['modalidade', 'porFolha', 'centroLivre', 'zerosEsquerda', 'ordenarColunas'].forEach(id => {
+      document.getElementById(id).addEventListener('change', gerarCartelas);
+    });
+    document.getElementById('torneioNome').addEventListener('input', () => {
+      const val = document.getElementById('torneioNome').value.trim();
+      document.querySelectorAll('.card-meta-torneio').forEach(el => {
+        el.innerHTML = val
+          ? `<span>TORNEIO</span><span class="torneio-text">${escapeHTML(val)}</span>`
+          : `<span>TORNEIO</span><span class="torneio-line"></span>`;
+      });
+    });
+
+    // Gera o lote inicial ao carregar a página (51 a 100 por padrão)
+    window.addEventListener('DOMContentLoaded', gerarCartelas);
+  </script>
+</body>
+</html>
