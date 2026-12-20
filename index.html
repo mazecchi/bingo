@@ -332,6 +332,78 @@
     .btn-draw:active:not(:disabled) { transform: scale(0.98); }
     .btn-draw:disabled { opacity: 0.55; cursor: not-allowed; }
 
+    /* Painel Modo Automático */
+    .auto-panel {
+      width: 100%;
+      background: var(--bg-card-inner);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px 12px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .auto-interval {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .auto-interval input {
+      width: 62px;
+      padding: 7px 8px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text);
+      font-size: 0.95rem;
+      font-weight: 800;
+      text-align: center;
+    }
+
+    .btn-auto {
+      flex: 1;
+      min-width: 165px;
+      border: 1px solid rgba(99, 102, 241, 0.45);
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: #c7d2fe;
+      background: rgba(99, 102, 241, 0.18);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: all 0.2s ease;
+    }
+
+    body.light .btn-auto {
+      color: #4338ca;
+    }
+
+    .btn-auto.running {
+      background: rgba(245, 158, 11, 0.22);
+      border-color: rgba(245, 158, 11, 0.65);
+      color: #fde68a;
+    }
+
+    body.light .btn-auto.running {
+      color: #b45309;
+    }
+
+    .btn-auto:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
     .secondary-actions {
       width: 100%;
       display: grid;
@@ -561,6 +633,15 @@
 
       <button id="btnDraw" class="btn-draw" type="button">🎲 Sortear Bolinha</button>
 
+      <div class="auto-panel">
+        <label class="auto-interval" for="autoSeconds">
+          ⏱️ Intervalo:
+          <input id="autoSeconds" type="number" min="2" max="60" value="5" inputmode="numeric">
+          <span>seg</span>
+        </label>
+        <button id="btnAuto" class="btn-auto" type="button">▶️ Modo Automático</button>
+      </div>
+
       <div class="secondary-actions">
         <button id="btnUndo" class="btn-sub" type="button">↩️ Desfazer última</button>
         <button id="btnReset" class="btn-sub danger" type="button">🔄 Reiniciar</button>
@@ -584,7 +665,7 @@
   </div>
 
   <script>
-    const STORAGE_KEY = 'bingo_pro_state_v2';
+    const STORAGE_KEY = 'bingo_pro_state_v3';
     const LETTERS = ['B', 'I', 'N', 'G', 'O'];
 
     let state = {
@@ -592,10 +673,14 @@
       drawn: [],
       sound: true,
       voice: true,
-      lightTheme: false
+      lightTheme: false,
+      autoSeconds: 5
     };
 
     let isRolling = false;
+    let isAuto = false;
+    let autoCountdown = 0;
+    let autoTimer = null;
     let audioCtx = null;
     let deferredPrompt = null;
 
@@ -617,7 +702,7 @@
 
     function loadState() {
       try {
-        const saved = localStorage.getItem(STORAGE_KEY);
+        const saved = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('bingo_pro_state_v2');
         if (saved) {
           const parsed = JSON.parse(saved);
           if (parsed && (parsed.mode === 75 || parsed.mode === 90)) {
@@ -631,6 +716,86 @@
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
       } catch (_) {}
+    }
+
+    function getValidAutoSeconds() {
+      const input = document.getElementById('autoSeconds');
+      let val = parseInt(input.value, 10);
+      if (isNaN(val) || val < 2) val = 2;
+      if (val > 60) val = 60;
+      input.value = val;
+      state.autoSeconds = val;
+      saveState();
+      return val;
+    }
+
+    function updateAutoButton() {
+      const btn = document.getElementById('btnAuto');
+      const finished = state.drawn.length >= state.mode;
+      btn.disabled = finished && !isAuto;
+      btn.classList.toggle('running', isAuto);
+
+      if (!isAuto) {
+        btn.textContent = '▶️ Modo Automático';
+      } else if (isRolling) {
+        btn.textContent = '⏸️ Sorteando...';
+      } else {
+        btn.textContent = `⏸️ Pausar (${autoCountdown}s)`;
+      }
+    }
+
+    function stopAuto() {
+      isAuto = false;
+      clearInterval(autoTimer);
+      autoTimer = null;
+      autoCountdown = 0;
+      updateAutoButton();
+    }
+
+    function scheduleNextAuto() {
+      clearInterval(autoTimer);
+      autoTimer = null;
+      if (!isAuto) return;
+      if (state.drawn.length >= state.mode) {
+        stopAuto();
+        return;
+      }
+
+      autoCountdown = getValidAutoSeconds();
+      updateAutoButton();
+
+      autoTimer = setInterval(() => {
+        if (!isAuto) {
+          clearInterval(autoTimer);
+          return;
+        }
+        autoCountdown--;
+        if (autoCountdown <= 0) {
+          clearInterval(autoTimer);
+          autoTimer = null;
+          drawBall(true);
+        } else {
+          updateAutoButton();
+        }
+      }, 1000);
+    }
+
+    function toggleAuto() {
+      if (isAuto) {
+        stopAuto();
+        return;
+      }
+      if (state.drawn.length >= state.mode) return;
+
+      ensureAudioContext();
+      unlockSpeechIOS();
+      getValidAutoSeconds();
+      isAuto = true;
+      updateAutoButton();
+
+      if (!isRolling) {
+        drawBall(true);
+      }
     }
 
     function ensureAudioContext() {
@@ -708,6 +873,7 @@
       document.getElementById('mode75').classList.toggle('active', state.mode === 75);
       document.getElementById('mode90').classList.toggle('active', state.mode === 90);
       document.getElementById('logoNum').textContent = state.mode;
+      document.getElementById('autoSeconds').value = state.autoSeconds;
 
       const r = getRanges(state.mode);
       document.getElementById('modeSubtitle').textContent =
@@ -742,6 +908,7 @@
       document.getElementById('btnDraw').disabled = isRolling || drawnCount >= state.mode;
       document.getElementById('btnUndo').disabled = isRolling || drawnCount === 0;
       document.getElementById('btnReset').disabled = isRolling || drawnCount === 0;
+      updateAutoButton();
 
       const recent = [...state.drawn].reverse().slice(0, 5);
       document.getElementById('recentTitle').textContent = `ÚLTIMAS ${recent.length} SORTEADAS`;
@@ -791,11 +958,15 @@
       });
     }
 
-    function drawBall() {
+    function drawBall(fromAuto = false) {
       if (isRolling || state.drawn.length >= state.mode) return;
 
+      if (!fromAuto && isAuto) {
+        stopAuto();
+      }
+
       ensureAudioContext();
-      unlockSpeechIOS();
+      if (!fromAuto) unlockSpeechIOS();
 
       const drawnSet = new Set(state.drawn);
       const available = [];
@@ -809,6 +980,7 @@
       isRolling = true;
       document.getElementById('btnDraw').disabled = true;
       document.getElementById('btnUndo').disabled = true;
+      updateAutoButton();
 
       const ballDisplay = document.getElementById('ballDisplay');
       const ballLetter = document.getElementById('ballLetter');
@@ -835,12 +1007,17 @@
           renderUI();
           playChime();
           speakBall(chosenLetter, chosen);
+
+          if (isAuto) {
+            scheduleNextAuto();
+          }
         }
       }, 75);
     }
 
     function switchMode(newMode) {
       if (state.mode === newMode) return;
+      stopAuto();
       if (state.drawn.length > 0 && !confirm(`Trocar para ${newMode} bolinhas vai reiniciar o sorteio atual. Continuar?`)) return;
       state.mode = newMode;
       state.drawn = [];
@@ -848,10 +1025,18 @@
       renderUI();
     }
 
-    document.getElementById('btnDraw').addEventListener('click', drawBall);
+    document.getElementById('btnDraw').addEventListener('click', () => drawBall(false));
+    document.getElementById('btnAuto').addEventListener('click', toggleAuto);
+    document.getElementById('autoSeconds').addEventListener('change', () => {
+      getValidAutoSeconds();
+      if (isAuto && !isRolling) {
+        scheduleNextAuto();
+      }
+    });
 
     document.getElementById('btnUndo').addEventListener('click', () => {
       if (state.drawn.length === 0 || isRolling) return;
+      stopAuto();
       state.drawn.pop();
       saveState();
       renderUI();
@@ -859,6 +1044,7 @@
 
     document.getElementById('btnReset').addEventListener('click', () => {
       if (state.drawn.length === 0 || isRolling) return;
+      stopAuto();
       if (confirm('Deseja reiniciar o sorteio e limpar o painel?')) {
         state.drawn = [];
         saveState();
@@ -889,9 +1075,9 @@
     });
 
     document.addEventListener('keydown', (e) => {
-      if (e.code === 'Space' && e.target.tagName !== 'BUTTON') {
+      if (e.code === 'Space' && e.target.tagName !== 'BUTTON' && e.target.tagName !== 'INPUT') {
         e.preventDefault();
-        drawBall();
+        drawBall(false);
       }
     });
 
@@ -922,4 +1108,3 @@
   </script>
 </body>
 </html>
-
