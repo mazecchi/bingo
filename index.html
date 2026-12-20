@@ -1,0 +1,829 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Sorteador de Bingo Pro — 75 e 90 Bolinhas</title>
+  <meta name="description" content="Aplicativo instalável para sorteio de Bingo de 75 e 90 bolinhas com letra da coluna, som, voz e tabuleiro de conferência." />
+  <meta name="theme-color" content="#0f172a" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Bingo Pro" />
+
+  <!-- Ícone SVG embutido para navegador e atalho mobile -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Cdefs%3E%3CradialGradient id='g' cx='35%25' cy='30%25' r='70%25'%3E%3Cstop offset='0%25' stop-color='%2360a5fa'/%3E%3Cstop offset='55%25' stop-color='%232563eb'/%3E%3Cstop offset='100%25' stop-color='%231e3a8a'/%3E%3C/radialGradient%3E%3C/defs%3E%3Crect width='128' height='128' rx='28' fill='%230f172a'/%3E%3Ccircle cx='64' cy='64' r='48' fill='url(%23g)'/%3E%3Ccircle cx='64' cy='64' r='31' fill='%23ffffff'/%3E%3Ctext x='64' y='57' text-anchor='middle' font-family='Arial,sans-serif' font-weight='800' font-size='20' fill='%231e3a8a'%3EB%3C/text%3E%3Ctext x='64' y='83' text-anchor='middle' font-family='Arial,sans-serif' font-weight='900' font-size='28' fill='%230f172a'%3E75%3C/text%3E%3C/svg%3E" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Crect width='128' height='128' rx='28' fill='%230f172a'/%3E%3Ccircle cx='64' cy='64' r='48' fill='%232563eb'/%3E%3Ccircle cx='64' cy='64' r='31' fill='%23ffffff'/%3E%3Ctext x='64' y='57' text-anchor='middle' font-family='Arial,sans-serif' font-weight='800' font-size='20' fill='%231e3a8a'%3EB%3C/text%3E%3Ctext x='64' y='83' text-anchor='middle' font-family='Arial,sans-serif' font-weight='900' font-size='28' fill='%230f172a'%3E75%3C/text%3E%3C/svg%3E" />
+
+  <!-- Manifest embutido via data URI para permitir instalação como PWA -->
+  <link rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22Sorteador%20de%20Bingo%20Pro%22%2C%22short_name%22%3A%22Bingo%20Pro%22%2C%22description%22%3A%22Sorteador%20de%20Bingo%2075%20e%2090%20bolinhas%20com%20letra%20da%20coluna%2C%20som%20e%20voz.%22%2C%22start_url%22%3A%22.%2F%22%2C%22display%22%3A%22standalone%22%2C%22orientation%22%3A%22any%22%2C%22background_color%22%3A%22%230f172a%22%2C%22theme_color%22%3A%22%230f172a%22%2C%22icons%22%3A%5B%7B%22src%22%3A%22data%3Aimage%2Fsvg%2Bxml%2C%253Csvg%2520xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%2520viewBox%3D'0%25200%2520128%2520128'%253E%253Crect%2520width%3D'128'%2520height%3D'128'%2520rx%3D'28'%2520fill%3D'%25230f172a'%2F%253E%253Ccircle%2520cx%3D'64'%2520cy%3D'64'%2520r%3D'48'%2520fill%3D'%25232563eb'%2F%253E%253Ccircle%2520cx%3D'64'%2520cy%3D'64'%2520r%3D'31'%2520fill%3D'%2523ffffff'%2F%253E%253Ctext%2520x%3D'64'%2520y%3D'57'%2520text-anchor%3D'middle'%2520font-family%3D'Arial'%2520font-weight%3D'800'%2520font-size%3D'20'%2520fill%3D'%25231e3a8a'%253EB%253C%2Ftext%253E%253Ctext%2520x%3D'64'%2520y%3D'83'%2520text-anchor%3D'middle'%2520font-family%3D'Arial'%2520font-weight%3D'900'%2520font-size%3D'28'%2520fill%3D'%230f172a'%253E75%253C%2Ftext%253E%253C%2Fsvg%253E%22%2C%22sizes%22%3A%22192x192%20512x512%22%2C%22type%22%3A%22image%2Fsvg%2Bxml%22%2C%22purpose%22%3A%22any%20maskable%22%7D%5D%7D" />
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --bg: #0b1120;
+      --surface: #111827;
+      --surface-2: #1e293b;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      margin: 0;
+      min-height: 100vh;
+      overflow-x: hidden;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body.light-theme {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-2: #f8fafc;
+      --border: #cbd5e1;
+      --text: #0f172a;
+      --muted: #475569;
+    }
+
+    .panel {
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+    }
+
+    .panel-soft {
+      background-color: var(--surface-2);
+      border: 1px solid var(--border);
+    }
+
+    /* Bolinha 3D realista com reflexo de luz */
+    .bingo-ball {
+      position: relative;
+      border-radius: 9999px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow:
+        0 20px 45px -10px rgba(0, 0, 0, 0.55),
+        inset 0 -10px 18px rgba(0, 0, 0, 0.35),
+        inset 0 8px 16px rgba(255, 255, 255, 0.35);
+      transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.15s ease;
+    }
+
+    .bingo-ball::before {
+      content: '';
+      position: absolute;
+      top: 10%;
+      left: 18%;
+      width: 34%;
+      height: 18%;
+      border-radius: 9999px;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.72), rgba(255, 255, 255, 0));
+      transform: rotate(-28deg);
+      pointer-events: none;
+    }
+
+    .ball-inner {
+      width: 66%;
+      height: 66%;
+      border-radius: 9999px;
+      background: radial-gradient(circle at 35% 30%, #ffffff 0%, #f1f5f9 75%, #cbd5e1 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.2), 0 2px 8px rgba(0, 0, 0, 0.25);
+      line-height: 1;
+    }
+
+    /* Cores 3D por coluna B-I-N-G-O */
+    .ball-B { background: radial-gradient(circle at 32% 28%, #60a5fa 0%, #2563eb 52%, #1e3a8a 100%); }
+    .ball-I { background: radial-gradient(circle at 32% 28%, #f87171 0%, #dc2626 52%, #7f1d1d 100%); }
+    .ball-N { background: radial-gradient(circle at 32% 28%, #fde047 0%, #f59e0b 55%, #b45309 100%); }
+    .ball-G { background: radial-gradient(circle at 32% 28%, #4ade80 0%, #16a34a 52%, #14532d 100%); }
+    .ball-O { background: radial-gradient(circle at 32% 28%, #c084fc 0%, #9333ea 52%, #581c87 100%); }
+    .ball-idle { background: radial-gradient(circle at 32% 28%, #94a3b8 0%, #475569 55%, #1e293b 100%); }
+
+    .text-col-B { color: #1d4ed8; }
+    .text-col-I { color: #b91c1c; }
+    .text-col-N { color: #b45309; }
+    .text-col-G { color: #15803d; }
+    .text-col-O { color: #7e22ce; }
+
+    /* Animações do sorteio */
+    @keyframes ballSpin {
+      0% { transform: scale(0.92) rotate(-6deg); filter: brightness(1.08); }
+      50% { transform: scale(1.04) rotate(6deg); filter: brightness(1.18); }
+      100% { transform: scale(0.95) rotate(-4deg); filter: brightness(1.05); }
+    }
+
+    @keyframes ballPop {
+      0% { transform: scale(0.75); }
+      60% { transform: scale(1.12); }
+      100% { transform: scale(1); }
+    }
+
+    @keyframes pulseRing {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(250, 204, 21, 0.7); }
+      50% { box-shadow: 0 0 0 8px rgba(250, 204, 21, 0); }
+    }
+
+    .is-rolling {
+      animation: ballSpin 0.16s infinite ease-in-out;
+    }
+
+    .is-revealed {
+      animation: ballPop 0.42s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .cell-latest {
+      animation: pulseRing 1.6s infinite;
+      transform: scale(1.08);
+      z-index: 2;
+      position: relative;
+      outline: 2px solid #facc15;
+    }
+
+    /* Confetes leves */
+    #confettiCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 50;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="confettiCanvas"></canvas>
+
+  <div class="max-w-7xl mx-auto px-3 sm:px-6 py-3 sm:py-5 flex flex-col gap-4">
+    <!-- Cabeçalho -->
+    <header class="panel rounded-2xl px-4 py-3 flex flex-wrap items-center justify-between gap-3 shadow-lg">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl ball-B bingo-ball shadow-md shrink-0">
+          <div class="ball-inner">
+            <span class="text-[8px] font-black text-col-B">B</span>
+            <span class="text-[11px] font-black text-slate-900">90</span>
+          </div>
+        </div>
+        <div>
+          <h1 class="text-base sm:text-xl font-extrabold tracking-tight leading-tight">
+            Sorteador de Bingo Pro
+          </h1>
+          <p id="modeSubtitle" class="text-[11px] sm:text-xs" style="color: var(--muted)">
+            Modo 75 bolinhas • B(1-15) I(16-30) N(31-45) G(46-60) O(61-75)
+          </p>
+        </div>
+      </div>
+
+      <!-- Ações rápidas no cabeçalho -->
+      <div class="flex flex-wrap items-center gap-2">
+        <!-- Seletor 75 / 90 -->
+        <div class="panel-soft rounded-xl p-1 flex items-center gap-1" role="group" aria-label="Modo de jogo">
+          <button id="btnMode75" type="button"
+            class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition cursor-pointer">
+            75 Bolas
+          </button>
+          <button id="btnMode90" type="button"
+            class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition cursor-pointer">
+            90 Bolas
+          </button>
+        </div>
+
+        <!-- Botão de Som -->
+        <button id="btnSound" type="button" title="Ligar/Desligar efeitos sonoros"
+          class="panel-soft hover:opacity-90 px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold flex items-center gap-1.5 cursor-pointer transition">
+          <span id="soundIcon">🔊</span>
+          <span class="hidden sm:inline" id="soundLabel">Som</span>
+        </button>
+
+        <!-- Botão de Voz -->
+        <button id="btnVoice" type="button" title="Ligar/Desligar narração por voz"
+          class="panel-soft hover:opacity-90 px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold flex items-center gap-1.5 cursor-pointer transition">
+          <span id="voiceIcon">🗣️</span>
+          <span class="hidden sm:inline" id="voiceLabel">Voz</span>
+        </button>
+
+        <!-- Botão de Tema -->
+        <button id="btnTheme" type="button" title="Alternar tema claro/escuro"
+          class="panel-soft hover:opacity-90 px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold cursor-pointer transition">
+          <span id="themeIcon">☀️</span>
+        </button>
+
+        <!-- Botão Instalar App -->
+        <button id="btnInstall" type="button"
+          class="bg-indigo-600 hover:bg-indigo-500 active:bg-indigo-700 text-white px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-1.5 shadow-sm cursor-pointer transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5 5-5M12 15V3" />
+          </svg>
+          <span>Instalar App</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Grade Principal: Globo de Sorteio + Tabuleiro B-I-N-G-O -->
+    <main class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+      <!-- Coluna Esquerda: Globo e Controles -->
+      <section class="lg:col-span-4 panel rounded-2xl p-5 flex flex-col items-center gap-5 shadow-lg">
+        <!-- Contador -->
+        <div class="w-full flex items-center justify-between text-xs sm:text-sm font-semibold">
+          <span style="color: var(--muted)">Progresso do Sorteio</span>
+          <span id="counterBadge" class="px-2.5 py-1 rounded-full bg-indigo-500/20 text-indigo-400 font-bold">
+            0 / 75 sorteadas
+          </span>
+        </div>
+
+        <!-- Bolinha Principal 3D -->
+        <div class="relative flex flex-col items-center justify-center py-2">
+          <div id="mainBall" class="bingo-ball ball-idle w-48 h-48 sm:w-56 sm:h-56">
+            <div class="ball-inner">
+              <span id="ballLetter" class="text-2xl sm:text-3xl font-black tracking-wider text-slate-500">
+                BINGO
+              </span>
+              <span id="ballNumber" class="text-6xl sm:text-7xl font-black text-slate-900 mt-1">
+                --
+              </span>
+            </div>
+          </div>
+          <p id="ballHint" class="mt-3 text-xs sm:text-sm font-medium text-center" style="color: var(--muted)">
+            Clique no botão abaixo ou aperte <strong>Espaço</strong>
+          </p>
+        </div>
+
+        <!-- Botão Principal: Sortear -->
+        <button id="btnDraw" type="button"
+          class="w-full py-4 px-6 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-500 active:scale-[0.98] text-white text-lg sm:text-xl font-extrabold shadow-lg shadow-emerald-900/30 transition cursor-pointer flex items-center justify-center gap-2">
+          <span>🎲</span>
+          <span id="btnDrawText">Sortear Bolinha</span>
+        </button>
+
+        <!-- Botões secundários -->
+        <div class="w-full grid grid-cols-2 gap-2.5">
+          <button id="btnUndo" type="button"
+            class="panel-soft hover:opacity-90 disabled:opacity-40 disabled:cursor-not-allowed py-2.5 px-3 rounded-xl text-xs sm:text-sm font-semibold transition cursor-pointer flex items-center justify-center gap-1.5">
+            <span>↩️</span> Desfazer última
+          </button>
+          <button id="btnReset" type="button"
+            class="py-2.5 px-3 rounded-xl text-xs sm:text-sm font-semibold border border-rose-500/40 bg-rose-500/10 text-rose-400 hover:bg-rose-500/20 transition cursor-pointer flex items-center justify-center gap-1.5">
+            <span>🔄</span> Reiniciar
+          </button>
+        </div>
+
+        <!-- Últimas 5 bolinhas -->
+        <div class="w-full pt-3 border-t" style="border-color: var(--border)">
+          <div class="flex items-center justify-between mb-2.5">
+            <h2 class="text-xs font-bold uppercase tracking-wider" style="color: var(--muted)">
+              Últimas 5 Sorteadas
+            </h2>
+            <span id="remainingText" class="text-xs font-medium" style="color: var(--muted)">
+              Restam 75
+            </span>
+          </div>
+          <div id="recentHistory" class="flex items-center justify-center gap-2.5 min-h-[56px]">
+            <span class="text-xs italic" style="color: var(--muted)">Nenhuma bolinha sorteada ainda.</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Coluna Direita: Painel Completo B-I-N-G-O -->
+      <section class="lg:col-span-8 panel rounded-2xl p-4 sm:p-5 shadow-lg">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+          <div>
+            <h2 class="text-base sm:text-lg font-extrabold tracking-tight">
+              Painel de Conferência (B-I-N-G-O)
+            </h2>
+            <p class="text-xs" style="color: var(--muted)">
+              As bolinhas sorteadas ficam destacadas com a cor da respectiva coluna.
+            </p>
+          </div>
+          <div class="flex items-center gap-2 text-[11px] font-bold">
+            <span class="px-2 py-0.5 rounded bg-blue-600 text-white">B</span>
+            <span class="px-2 py-0.5 rounded bg-red-600 text-white">I</span>
+            <span class="px-2 py-0.5 rounded bg-amber-500 text-slate-950">N</span>
+            <span class="px-2 py-0.5 rounded bg-green-600 text-white">G</span>
+            <span class="px-2 py-0.5 rounded bg-purple-600 text-white">O</span>
+          </div>
+        </div>
+
+        <div id="boardContainer" class="flex flex-col gap-2.5"></div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Modal Customizado (Confirmações e Instruções de Instalação, sem alert/confirm) -->
+  <div id="modalOverlay" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/75 backdrop-blur-sm p-4">
+    <div class="panel rounded-2xl max-w-md w-full p-5 shadow-2xl">
+      <h3 id="modalTitle" class="text-lg font-extrabold mb-2">Título</h3>
+      <div id="modalBody" class="text-sm leading-relaxed mb-5" style="color: var(--muted)"></div>
+      <div id="modalActions" class="flex items-center justify-end gap-2"></div>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * Regras exatas das colunas solicitadas (mesma das cartelas geradas)
+     */
+    const MODES = {
+      75: {
+        B: [1, 15],
+        I: [16, 30],
+        N: [31, 45],
+        G: [46, 60],
+        O: [61, 75]
+      },
+      90: {
+        B: [1, 18],
+        I: [19, 36],
+        N: [37, 54],
+        G: [55, 72],
+        O: [73, 90]
+      }
+    };
+
+    const LETTERS = ['B', 'I', 'N', 'G', 'O'];
+    const LETTER_PHONETIC = { B: 'Bê', I: 'I', N: 'Êne', G: 'Gê', O: 'Ó' };
+    const LETTER_BG = {
+      B: 'bg-blue-600 text-white',
+      I: 'bg-red-600 text-white',
+      N: 'bg-amber-500 text-slate-950',
+      G: 'bg-green-600 text-white',
+      O: 'bg-purple-600 text-white'
+    };
+
+    const STORAGE_KEY = 'sorteador_bingo_pro_state_v1';
+
+    let state = {
+      mode: 75,
+      drawn: [], // array de números na ordem em que saíram
+      soundEnabled: true,
+      voiceEnabled: false,
+      lightTheme: false
+    };
+
+    let isRolling = false;
+    let audioCtx = null;
+    let deferredInstallPrompt = null;
+
+    // Utilitário: retorna a letra correspondente ao número no modo atual
+    function getLetter(num, mode = state.mode) {
+      const ranges = MODES[mode];
+      for (const letter of LETTERS) {
+        const [min, max] = ranges[letter];
+        if (num >= min && num <= max) return letter;
+      }
+      return 'B';
+    }
+
+    // Persistência automática no localStorage
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {}
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && (parsed.mode === 75 || parsed.mode === 90) && Array.isArray(parsed.drawn)) {
+            state = { ...state, ...parsed };
+          }
+        }
+      } catch (e) {}
+    }
+
+    // Modal customizado sem usar alert()/confirm()
+    function openModal(title, bodyHTML, buttons) {
+      const overlay = document.getElementById('modalOverlay');
+      document.getElementById('modalTitle').textContent = title;
+      document.getElementById('modalBody').innerHTML = bodyHTML;
+      const actions = document.getElementById('modalActions');
+      actions.innerHTML = '';
+
+      buttons.forEach(btn => {
+        const el = document.createElement('button');
+        el.type = 'button';
+        el.textContent = btn.label;
+        el.className = btn.className || 'panel-soft px-4 py-2 rounded-xl text-sm font-semibold cursor-pointer';
+        el.addEventListener('click', () => {
+          closeModal();
+          if (btn.onClick) btn.onClick();
+        });
+        actions.appendChild(el);
+      });
+
+      overlay.classList.remove('hidden');
+      overlay.classList.add('flex');
+    }
+
+    function closeModal() {
+      const overlay = document.getElementById('modalOverlay');
+      overlay.classList.add('hidden');
+      overlay.classList.remove('flex');
+    }
+
+    // Efeitos sonoros sintetizados via Web Audio API
+    function ensureAudioCtx() {
+      if (!audioCtx) {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (AudioContextClass) audioCtx = new AudioContextClass();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+    }
+
+    function playTickSound() {
+      if (!state.soundEnabled) return;
+      ensureAudioCtx();
+      if (!audioCtx) return;
+
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(520 + Math.random() * 240, audioCtx.currentTime);
+      gain.gain.setValueAtTime(0.05, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.05);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start();
+      osc.stop(audioCtx.currentTime + 0.055);
+    }
+
+    function playRevealSound() {
+      if (!state.soundEnabled) return;
+      ensureAudioCtx();
+      if (!audioCtx) return;
+
+      const now = audioCtx.currentTime;
+      const notes = [523.25, 659.25, 783.99, 1046.5]; // Dó-Mi-Sol-Dó
+      notes.forEach((freq, idx) => {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, now + idx * 0.07);
+        gain.gain.setValueAtTime(0.11, now + idx * 0.07);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.07 + 0.38);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now + idx * 0.07);
+        osc.stop(now + idx * 0.07 + 0.4);
+      });
+    }
+
+    // Narração por voz em pt-BR
+    function speakBall(letter, number) {
+      if (!state.voiceEnabled || !('speechSynthesis' in window)) return;
+      try {
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance(`${LETTER_PHONETIC[letter]}... ${number}!`);
+        utter.lang = 'pt-BR';
+        utter.rate = 0.95;
+        utter.pitch = 1.05;
+        window.speechSynthesis.speak(utter);
+      } catch (e) {}
+    }
+
+    // Confetes sutis no canvas ao revelar a bolinha
+    function launchConfetti() {
+      const canvas = document.getElementById('confettiCanvas');
+      const ctx = canvas.getContext('2d');
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+
+      const colors = ['#3b82f6', '#ef4444', '#f59e0b', '#22c55e', '#a855f7', '#ffffff'];
+      const particles = Array.from({ length: 42 }, () => ({
+        x: window.innerWidth / 2 + (Math.random() - 0.5) * 180,
+        y: Math.min(window.innerHeight * 0.42, 320),
+        vx: (Math.random() - 0.5) * 10,
+        vy: -Math.random() * 8 - 3,
+        size: Math.random() * 6 + 4,
+        color: colors[Math.floor(Math.random() * colors.length)],
+        life: 1
+      }));
+
+      function step() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        let alive = false;
+        particles.forEach(p => {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vy += 0.28;
+          p.life -= 0.018;
+          if (p.life > 0) {
+            alive = true;
+            ctx.globalAlpha = p.life;
+            ctx.fillStyle = p.color;
+            ctx.fillRect(p.x, p.y, p.size, p.size * 0.6);
+          }
+        });
+        ctx.globalAlpha = 1;
+        if (alive) requestAnimationFrame(step);
+        else ctx.clearRect(0, 0, canvas.width, canvas.height);
+      }
+      requestAnimationFrame(step);
+    }
+
+    // Atualiza visual da bolinha central
+    function setMainBallDisplay(letter, number, cssClass = 'ball-idle') {
+      const mainBall = document.getElementById('mainBall');
+      const ballLetter = document.getElementById('ballLetter');
+      const ballNumber = document.getElementById('ballNumber');
+
+      mainBall.className = `bingo-ball ${cssClass} w-48 h-48 sm:w-56 sm:h-56`;
+      ballLetter.textContent = letter;
+      ballLetter.className = `text-2xl sm:text-3xl font-black tracking-wider ${
+        LETTERS.includes(letter) ? 'text-col-' + letter : 'text-slate-500'
+      }`;
+      ballNumber.textContent = number;
+    }
+
+    // Renderiza todo o tabuleiro e interface
+    function render() {
+      // Tema
+      document.body.classList.toggle('light-theme', state.lightTheme);
+      document.getElementById('themeIcon').textContent = state.lightTheme ? '🌙' : '☀️';
+
+      // Botões de modo
+      const btn75 = document.getElementById('btnMode75');
+      const btn90 = document.getElementById('btnMode90');
+      const activeCls = 'bg-indigo-600 text-white shadow-sm';
+      const inactiveCls = 'opacity-70 hover:opacity-100';
+      btn75.className = `px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition cursor-pointer ${state.mode === 75 ? activeCls : inactiveCls}`;
+      btn90.className = `px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition cursor-pointer ${state.mode === 90 ? activeCls : inactiveCls}`;
+
+      document.getElementById('modeSubtitle').textContent =
+        state.mode === 75
+          ? 'Modo 75 bolinhas • B(1-15) I(16-30) N(31-45) G(46-60) O(61-75)'
+          : 'Modo 90 bolinhas • B(1-18) I(19-36) N(37-54) G(55-72) O(73-90)';
+
+      // Som e voz
+      document.getElementById('soundIcon').textContent = state.soundEnabled ? '🔊' : '🔇';
+      document.getElementById('soundLabel').textContent = state.soundEnabled ? 'Som' : 'Mudo';
+      document.getElementById('voiceIcon').textContent = state.voiceEnabled ? '🗣️' : '🤐';
+      document.getElementById('voiceLabel').textContent = state.voiceEnabled ? 'Voz' : 'Sem voz';
+
+      // Contadores
+      const total = state.mode;
+      const count = state.drawn.length;
+      const remaining = total - count;
+      document.getElementById('counterBadge').textContent = `${count} / ${total} sorteadas`;
+      document.getElementById('remainingText').textContent = remaining === 0 ? 'Globo vazio!' : `Restam ${remaining}`;
+
+      // Botões de ação
+      document.getElementById('btnUndo').disabled = count === 0 || isRolling;
+      document.getElementById('btnDraw').disabled = remaining === 0 || isRolling;
+      document.getElementById('btnDrawText').textContent =
+        remaining === 0 ? 'Todas sorteadas!' : isRolling ? 'Sorteando...' : 'Sortear Bolinha';
+
+      // Bolinha principal
+      if (count === 0) {
+        setMainBallDisplay('BINGO', '--', 'ball-idle');
+      } else {
+        const last = state.drawn[count - 1];
+        const letter = getLetter(last);
+        setMainBallDisplay(letter, last, `ball-${letter}`);
+      }
+
+      // Histórico das últimas 5
+      const recentContainer = document.getElementById('recentHistory');
+      if (count === 0) {
+        recentContainer.innerHTML = `<span class="text-xs italic" style="color: var(--muted)">Nenhuma bolinha sorteada ainda.</span>`;
+      } else {
+        const last5 = state.drawn.slice(-5).reverse();
+        recentContainer.innerHTML = last5.map((num, idx) => {
+          const letter = getLetter(num);
+          return `
+            <div class="bingo-ball ball-${letter} ${idx === 0 ? 'w-14 h-14 ring-2 ring-amber-400' : 'w-12 h-12 opacity-90'}" title="${letter}-${num}">
+              <div class="ball-inner">
+                <span class="text-[9px] font-black text-col-${letter}">${letter}</span>
+                <span class="${idx === 0 ? 'text-base' : 'text-sm'} font-black text-slate-900">${num}</span>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      // Tabuleiro completo B-I-N-G-O
+      const board = document.getElementById('boardContainer');
+      const drawnSet = new Set(state.drawn);
+      const lastDrawn = count > 0 ? state.drawn[count - 1] : null;
+      const ranges = MODES[state.mode];
+
+      board.innerHTML = LETTERS.map(letter => {
+        const [min, max] = ranges[letter];
+        const cells = [];
+        for (let n = min; n <= max; n++) {
+          const isDrawn = drawnSet.has(n);
+          const isLatest = n === lastDrawn;
+          const cls = isDrawn
+            ? `${LETTER_BG[letter]} shadow-md font-black ${isLatest ? 'cell-latest' : ''}`
+            : 'panel-soft opacity-50 font-semibold';
+          cells.push(`
+            <div class="h-10 sm:h-11 rounded-lg flex items-center justify-center text-sm sm:text-base transition-all ${cls}">
+              ${n}
+            </div>
+          `);
+        }
+
+        const gridCols = state.mode === 90 ? 'grid-cols-6 sm:grid-cols-9' : 'grid-cols-5 sm:grid-cols-8 lg:grid-cols-5 xl:grid-cols-15';
+        return `
+          <div class="flex items-stretch gap-2">
+            <div class="w-11 sm:w-12 rounded-xl flex flex-col items-center justify-center font-black text-xl sm:text-2xl shrink-0 shadow-sm ${LETTER_BG[letter]}">
+              ${letter}
+            </div>
+            <div class="flex-1 grid ${state.mode === 90 ? 'grid-cols-6 sm:grid-cols-9' : 'grid-cols-5 sm:grid-cols-5 md:grid-cols-15'} gap-1.5">
+              ${cells.join('')}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // Garante que no modo 75 em telas médias/grandes a linha fique organizada em 15 colunas
+    const extraStyle = document.createElement('style');
+    extraStyle.textContent = `@media (min-width: 768px) { .md\\:grid-cols-15 { grid-template-columns: repeat(15, minmax(0, 1fr)); } }`;
+    document.head.appendChild(extraStyle);
+
+    // Ação de sortear com animação de roleta
+    function drawBall() {
+      if (isRolling) return;
+      const drawnSet = new Set(state.drawn);
+      const available = [];
+      for (let n = 1; n <= state.mode; n++) {
+        if (!drawnSet.has(n)) available.push(n);
+      }
+      if (available.length === 0) return;
+
+      isRolling = true;
+      document.getElementById('btnDraw').disabled = true;
+      document.getElementById('btnUndo').disabled = true;
+      document.getElementById('btnDrawText').textContent = 'Sorteando...';
+
+      const mainBall = document.getElementById('mainBall');
+      mainBall.classList.remove('is-revealed');
+      mainBall.classList.add('is-rolling');
+
+      const duration = 1200;
+      const startTime = Date.now();
+      const target = available[Math.floor(Math.random() * available.length)];
+
+      const interval = setInterval(() => {
+        const fakeNum = Math.floor(Math.random() * state.mode) + 1;
+        const fakeLetter = getLetter(fakeNum);
+        setMainBallDisplay(fakeLetter, fakeNum, `ball-${fakeLetter}`);
+        mainBall.classList.add('is-rolling');
+        playTickSound();
+
+        if (Date.now() - startTime >= duration) {
+          clearInterval(interval);
+          state.drawn.push(target);
+          isRolling = false;
+          saveState();
+          render();
+
+          const targetLetter = getLetter(target);
+          const ballEl = document.getElementById('mainBall');
+          ballEl.classList.remove('is-rolling');
+          void ballEl.offsetWidth;
+          ballEl.classList.add('is-revealed');
+
+          playRevealSound();
+          speakBall(targetLetter, target);
+          launchConfetti();
+        }
+      }, 75);
+    }
+
+    // Troca de modo (75 <-> 90)
+    function switchMode(newMode) {
+      if (state.mode === newMode || isRolling) return;
+      if (state.drawn.length > 0) {
+        openModal(
+          `Mudar para Bingo de ${newMode} bolinhas?`,
+          `Há um sorteio em andamento (${state.drawn.length} bolinhas sorteadas). Ao trocar de modo, o globo atual será reiniciado.`,
+          [
+            { label: 'Cancelar', className: 'panel-soft px-4 py-2 rounded-xl text-sm font-semibold cursor-pointer' },
+            {
+              label: 'Trocar e Reiniciar',
+              className: 'bg-indigo-600 hover:bg-indigo-500 text-white px-4 py-2 rounded-xl text-sm font-bold cursor-pointer',
+              onClick: () => {
+                state.mode = newMode;
+                state.drawn = [];
+                saveState();
+                render();
+              }
+            }
+          ]
+        );
+      } else {
+        state.mode = newMode;
+        saveState();
+        render();
+      }
+    }
+
+    // Desfazer última
+    function undoLast() {
+      if (isRolling || state.drawn.length === 0) return;
+      state.drawn.pop();
+      saveState();
+      render();
+    }
+
+    // Reiniciar sorteio
+    function resetDraw() {
+      if (isRolling || state.drawn.length === 0) return;
+      openModal(
+        'Reiniciar sorteio?',
+        `Todas as <strong>${state.drawn.length}</strong> bolinhas sorteadas serão apagadas e o globo voltará para o início.`,
+        [
+          { label: 'Cancelar', className: 'panel-soft px-4 py-2 rounded-xl text-sm font-semibold cursor-pointer' },
+          {
+            label: 'Sim, reiniciar',
+            className: 'bg-rose-600 hover:bg-rose-500 text-white px-4 py-2 rounded-xl text-sm font-bold cursor-pointer',
+            onClick: () => {
+              state.drawn = [];
+              saveState();
+              render();
+            }
+          }
+        ]
+      );
+    }
+
+    // Instalação como atalho / PWA
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+    });
+
+    function handleInstallClick() {
+      if (deferredInstallPrompt) {
+        deferredInstallPrompt.prompt();
+        deferredInstallPrompt.userChoice.then(() => {
+          deferredInstallPrompt = null;
+        });
+        return;
+      }
+
+      openModal(
+        'Como instalar como aplicativo',
+        `<div class="space-y-3 text-left">
+          <p><strong>No celular Android (Chrome):</strong> toque nos <strong>3 pontinhos (⋮)</strong> no canto superior e escolha <strong>"Instalar aplicativo"</strong> ou <strong>"Adicionar à tela inicial"</strong>.</p>
+          <p><strong>No iPhone / iPad (Safari):</strong> toque no ícone de <strong>Compartilhar (□↑)</strong> na barra inferior e escolha <strong>"Adicionar à Tela de Início"</strong>.</p>
+          <p><strong>No computador (Chrome / Edge):</strong> clique no ícone de instalação na barra de endereço ou no menu <strong>⋮ → Salvar e compartilhar → Instalar página como aplicativo</strong>.</p>
+        </div>`,
+        [{ label: 'Entendi', className: 'bg-indigo-600 hover:bg-indigo-500 text-white px-5 py-2 rounded-xl text-sm font-bold cursor-pointer' }]
+      );
+    }
+
+    // Listeners
+    document.getElementById('btnDraw').addEventListener('click', drawBall);
+    document.getElementById('btnUndo').addEventListener('click', undoLast);
+    document.getElementById('btnReset').addEventListener('click', resetDraw);
+    document.getElementById('btnMode75').addEventListener('click', () => switchMode(75));
+    document.getElementById('btnMode90').addEventListener('click', () => switchMode(90));
+    document.getElementById('btnInstall').addEventListener('click', handleInstallClick);
+
+    document.getElementById('btnSound').addEventListener('click', () => {
+      state.soundEnabled = !state.soundEnabled;
+      saveState();
+      render();
+    });
+
+    document.getElementById('btnVoice').addEventListener('click', () => {
+      state.voiceEnabled = !state.voiceEnabled;
+      saveState();
+      render();
+    });
+
+    document.getElementById('btnTheme').addEventListener('click', () => {
+      state.lightTheme = !state.lightTheme;
+      saveState();
+      render();
+    });
+
+    // Atalho: Barra de Espaço sorteia nova bolinha
+    document.addEventListener('keydown', (e) => {
+      if (e.code === 'Space' && !e.target.closest('button, input, select')) {
+        e.preventDefault();
+        drawBall();
+      }
+    });
+
+    // Inicialização
+    loadState();
+    render();
+  </script>
+</body>
+</html>
